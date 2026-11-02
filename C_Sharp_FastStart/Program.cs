@@ -1,6 +1,8 @@
 ﻿//接收輸入、顯示結果及組裝物件
 using InventoryApp;
 
+Console.WriteLine("\n=== 庫存管理系統 ===");
+
 string dataDirectory = Path.Combine(
     Directory.GetCurrentDirectory(),
     "Data"
