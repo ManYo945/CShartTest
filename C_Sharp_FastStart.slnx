@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="C_Sharp_FastStart/InventoryApp.csproj" />
+  <Project Path="InventoryApp.Core/InventoryApp.Core.csproj" />
+</Solution>
