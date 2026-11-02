@@ -37,6 +37,9 @@ InventoryStorageService storage =
 
 while (true)
 {
+    Console.WriteLine("\n=== 庫存管理系統 ===");
+    Console.WriteLine($"目前商品種類：{inventory.Count}");
+
     Console.WriteLine("1. 新增商品");
     Console.WriteLine("2. 查詢商品");
     Console.WriteLine("3. 顯示全部");
