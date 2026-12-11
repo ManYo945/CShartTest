@@ -28,3 +28,13 @@ jobs:
 
       - name: Test
         run: dotnet test C_Sharp_FastStart.slnx -c Release --no-build
+
+      - name: Publish InventoryApi
+        run: dotnet publish InventoryApi/InventoryApi.csproj -c Release --no-restore -o artifacts/inventory-api
+
+      - name: Upload InventoryApi
+        uses: actions/upload-artifact@v7
+        with:
+          name: inventory-api
+          path: artifacts/inventory-api/
+          if-no-files-found: error
