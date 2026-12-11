@@ -91,15 +91,27 @@ while (true)
 
         case "9":
             {
-                storage.Save(inventory, out string message);
-                Console.WriteLine(message);
+                OperationResult result =
+                    await storage.SaveAsync(inventory);
+
+                Console.WriteLine(
+                    result.Success
+                        ? $"成功：{result.Message}"
+                        : $"失敗：{result.Message}"
+                );
                 break;
             }
 
         case "10":
             {
-                storage.Load(inventory, out string message);
-                Console.WriteLine(message);
+                OperationResult result =
+                    await storage.LoadAsync(inventory);
+
+                Console.WriteLine(
+                    result.Success
+                        ? $"成功：{result.Message}"
+                        : $"失敗：{result.Message}"
+                );
                 break;
             }
 

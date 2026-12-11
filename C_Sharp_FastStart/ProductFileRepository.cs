@@ -1,5 +1,4 @@
-﻿//使用 JSON 檔案保存商品
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace InventoryApp;
 
@@ -13,9 +12,8 @@ public class ProductFileRepository(string filePath)
         WriteIndented = true
     };
 
-    public bool TrySave(
-    IEnumerable<Product> products,
-    out string message)
+    public async Task<OperationResult> SaveAsync(
+        IEnumerable<Product> products)
     {
         try
         {
@@ -26,69 +24,91 @@ public class ProductFileRepository(string filePath)
                 _options
             );
 
-            File.WriteAllText(_filePath, json);
+            await File.WriteAllTextAsync(
+                _filePath,
+                json
+            );
 
-            message =
-                $"已儲存 {productList.Count} 種商品至 {_filePath}";
-
-            return true;
+            return new OperationResult(
+                true,
+                $"已儲存 {productList.Count} 種商品至 {_filePath}"
+            );
         }
         catch (IOException exception)
         {
-            message = $"儲存檔案失敗：{exception.Message}";
-            return false;
+            return new OperationResult(
+                false,
+                $"儲存檔案失敗：{exception.Message}"
+            );
         }
         catch (UnauthorizedAccessException)
         {
-            message = "沒有寫入商品檔案的權限";
-            return false;
+            return new OperationResult(
+                false,
+                "沒有寫入商品檔案的權限"
+            );
         }
     }
 
-    public bool TryLoad(
-    out List<Product> products,
-    out string message)
+    public async Task<LoadProductsResult> LoadAsync()
     {
-        products = [];
-
         if (!File.Exists(_filePath))
         {
-            message = "尚未建立商品資料檔";
-            return false;
+            return new LoadProductsResult(
+                false,
+                [],
+                "尚未建立商品資料檔"
+            );
         }
 
         try
         {
-            string json = File.ReadAllText(_filePath);
+            string json =
+                await File.ReadAllTextAsync(_filePath);
 
-            List<Product>? loadedProducts =
-                JsonSerializer.Deserialize<List<Product>>(json);
+            List<Product>? products =
+                JsonSerializer.Deserialize<List<Product>>(
+                    json
+                );
 
-            if (loadedProducts == null)
+            if (products == null)
             {
-                message = "商品檔案中沒有有效資料";
-                return false;
+                return new LoadProductsResult(
+                    false,
+                    [],
+                    "商品檔案中沒有有效資料"
+                );
             }
 
-            products = loadedProducts;
-            message = $"已載入 {products.Count} 種商品";
-
-            return true;
+            return new LoadProductsResult(
+                true,
+                products,
+                $"已載入 {products.Count} 種商品"
+            );
         }
         catch (JsonException)
         {
-            message = "商品檔案的 JSON 格式錯誤";
-            return false;
+            return new LoadProductsResult(
+                false,
+                [],
+                "商品檔案的 JSON 格式錯誤"
+            );
         }
         catch (IOException exception)
         {
-            message = $"讀取檔案失敗：{exception.Message}";
-            return false;
+            return new LoadProductsResult(
+                false,
+                [],
+                $"讀取檔案失敗：{exception.Message}"
+            );
         }
         catch (UnauthorizedAccessException)
         {
-            message = "沒有讀取商品檔案的權限";
-            return false;
+            return new LoadProductsResult(
+                false,
+                [],
+                "沒有讀取商品檔案的權限"
+            );
         }
     }
 }

@@ -1,4 +1,8 @@
 <Solution>
   <Project Path="C_Sharp_FastStart/InventoryApp.csproj" />
+  <Project Path="HttpPractice/HttpPractice.csproj" />
+  <Project Path="InventoryApi.Tests/InventoryApi.Tests.csproj" />
+  <Project Path="InventoryApi/InventoryApi.csproj" />
+  <Project Path="InventoryApp.Core.Tests/InventoryApp.Core.Tests.csproj" />
   <Project Path="InventoryApp.Core/InventoryApp.Core.csproj" />
 </Solution>

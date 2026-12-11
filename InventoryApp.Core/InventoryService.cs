@@ -125,8 +125,8 @@ public class InventoryService
             Product normalizedProduct = Normalize(product);
 
             if (!replacement.TryAdd(
-                normalizedProduct.Id,
-                normalizedProduct))
+                    normalizedProduct.Id,
+                    normalizedProduct))
             {
                 return false;
             }
