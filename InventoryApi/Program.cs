@@ -16,6 +16,7 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<ProductQueryService>();
 builder.Services.AddScoped<ProductCreationService>();
 builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks();
 
 builder.Services
     .AddAuthentication("Bearer")
@@ -83,12 +84,13 @@ app.Use(async (context, next) =>
     timer.Stop();
 
     requestLogger.LogInformation(
-        "HTTP {Method} {Path} 回傳 {StatusCode}，耗時 {ElapsedMs} ms，RequestId {RequestId}",
+        "HTTP {Method} {Path} 回傳 {StatusCode}，耗時 {ElapsedMs} ms，RequestId {RequestId}，TraceId {TraceId}",
         context.Request.Method,
         context.Request.Path.Value,
         context.Response.StatusCode,
         timer.ElapsedMilliseconds,
-        traceId);
+        traceId,
+        Activity.Current?.TraceId.ToString());
 });
 
 // 全域例外處理 Middleware
@@ -127,6 +129,7 @@ app.MapGet(
 );
 
 ProductEndpoints.Map(app, defaultPageSize, maxPageSize);
+app.MapHealthChecks("/health/live");
 
 app.Run();
 
