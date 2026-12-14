@@ -1,97 +1,58 @@
-# InventoryApp
+# InventoryApp 庫存管理系統
 
-使用 C# 與 .NET 10 建立的主控台庫存管理系統。
+同一個儲存庫提供兩種庫存管理練習。用 **InventoryApi** 串接 HTTP 用戶端，或用 **InventoryApp** 在終端機管理商品與 JSON 檔案。兩者各自儲存資料。
 
-此專案用於練習集合、LINQ、JSON 檔案持久化、
-物件導向設計、Repository Pattern、依賴注入及 Git 工作流程。
+[API 規格與範例](docs/API.md) · [下載與啟動發佈包](docs/DEPLOYMENT.md) · [CI 工作流程](.github/workflows/ci.yml)
 
-## 功能
+## 快速啟動 API
 
-- 新增與移除商品
-- 使用商品編號查詢
-- 使用名稱關鍵字搜尋
-- 顯示低庫存商品
-- 計算商品數量、平均價格與庫存總價值
-- 依商品分類產生統計報表
-- 將商品序列化為 JSON
-- 從 JSON 載入商品資料
-- 驗證商品編號、價格與庫存
-
-## 使用技術
-
-- C#
-- .NET 10
-- LINQ
-- System.Text.Json
-- .NET CLI
-- Git
-
-## 專案結構
-
-```text
-InventoryApp.slnx
-├─ InventoryApp.Core
-│  ├─ Product.cs
-│  └─ InventoryService.cs
-│
-└─ C_Sharp_FastStart
-   ├─ Program.cs
-   ├─ IProductRepository.cs
-   ├─ ProductFileRepository.cs
-   ├─ MemoryProductRepository.cs
-   └─ InventoryStorageService.cs
-```
-
-### InventoryApp.Core
-
-包含商品模型及庫存商業規則，不依賴主控台或 JSON。
-
-### C_Sharp_FastStart
-
-負責主控台輸入輸出、檔案儲存及程式組裝。
-
-## 系統需求
-
-- .NET 10 SDK
-- 支援 .NET 的終端機
-- Windows、Linux 或 macOS
-
-## 建置
-
-在 Repository 根目錄執行：
+安裝 .NET 10 SDK，在包含 [C_Sharp_FastStart.slnx](C_Sharp_FastStart.slnx) 的目錄開啟 PowerShell。
 
 ```powershell
-dotnet restore
-dotnet build .\InventoryApp.slnx
+dotnet run --project ./InventoryApi/InventoryApi.csproj --no-launch-profile -- --urls http://127.0.0.1:8095
 ```
 
-## 執行
+保持服務執行，另開 PowerShell 查詢庫存少於 5 的商品。
 
 ```powershell
-dotnet run --project .\C_Sharp_FastStart\InventoryApp.csproj
+$base = 'http://127.0.0.1:8095'
+Invoke-RestMethod "$base/health/live"
+(Invoke-RestMethod "$base/api/products?stockBelow=5").items
 ```
 
-## 資料儲存
+新啟動的服務應回傳 `Healthy`，並列出電鑽（P002，庫存 3）。查詢開放匿名存取，寫入需要具備對應角色的 JWT。
 
-商品資料會以 JSON 格式儲存在程式工作目錄下：
+> API 使用記憶體儲存。重啟後會恢復 P001 至 P003 三筆範例商品，所有執行期間的修改都會消失。
 
-```text
-Data/products.json
+## 執行 Console 版
+
+```powershell
+dotnet run --project ./C_Sharp_FastStart/InventoryApp.csproj
 ```
-## 架構
 
-專案將不同責任分開：
+可新增、移除商品，依編號或名稱查詢，檢視低庫存、平均價格、庫存總值與分類統計。檔案儲存與載入使用啟動時工作目錄下的 `Data/products.json`。從不同目錄啟動時，請先確認資料檔位置。
 
-- `Product`：商品資料模型
-- `InventoryService`：商品驗證、正規化、查詢及統計
-- `IProductRepository`：定義商品儲存契約
-- `ProductFileRepository`：JSON 檔案實作
-- `MemoryProductRepository`：記憶體實作
-- `InventoryStorageService`：協調庫存服務與 Repository
-- `Program`：主控台介面與依賴組裝
+## 建置與測試
 
-## 後續規劃
+在儲存庫根目錄依序執行與 CI 相同的檢查。
 
-- 加入自動化測試
-- 改用資料庫儲存
-- 建立 ASP.NET Core Web API
+```powershell
+dotnet restore C_Sharp_FastStart.slnx
+dotnet build C_Sharp_FastStart.slnx -c Release --no-restore
+dotnet test C_Sharp_FastStart.slnx -c Release --no-build
+```
+
+GitHub Actions 在 push 與 pull request 時執行上述流程。測試通過後，工作流程發佈 API 並上傳名為 `inventory-api` 的成品，供手動下載。
+
+## 從哪裡讀程式碼
+
+| 想了解的功能 | 入口 |
+|---|---|
+| API 啟動、JWT 政策、請求記錄與健康檢查 | [Program.cs](InventoryApi/Program.cs) |
+| 商品路由、驗證與 HTTP 回應 | [ProductEndpoints.cs](InventoryApi/ProductEndpoints.cs) |
+| 搜尋、排序、分頁 | [ProductQueryService.cs](InventoryApi/ProductQueryService.cs) |
+| 範例商品與記憶體讀寫 | [MemoryProductRepository.cs](InventoryApi/MemoryProductRepository.cs) |
+| Console 選單與檔案儲存 | [主控台專案](C_Sharp_FastStart/) |
+| Console 版庫存規則 | [InventoryApp.Core](InventoryApp.Core/) |
+| 自動化測試 | [API 測試](InventoryApi.Tests/) · [核心測試](InventoryApp.Core.Tests/) |
+| HTTP 用戶端練習 | [HttpPractice](HttpPractice/) |
