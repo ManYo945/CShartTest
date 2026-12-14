@@ -122,11 +122,10 @@ app.MapGet("/", () =>
     });
 });
 
-// 只用來觀察全域例外處理
-app.MapGet(
-    "/api/debug/error",
-    ThrowTestException
-);
+if (app.Environment.IsDevelopment())
+{
+    app.MapGet("/api/debug/error", ThrowTestException);
+}
 
 ProductEndpoints.Map(app, defaultPageSize, maxPageSize);
 app.MapHealthChecks("/health/live");
