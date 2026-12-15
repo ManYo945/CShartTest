@@ -20,7 +20,7 @@ Invoke-RestMethod "$base/health/live"
 (Invoke-RestMethod "$base/api/products?stockBelow=5").items
 ```
 
-新啟動的服務應回傳 `Healthy`，並列出電鑽（P002，庫存 3）。查詢開放匿名存取，寫入需要具備對應角色的 JWT。
+新啟動的服務應回傳 `Healthy`，並列出電鑽（P002，庫存 3）。商品清單預設只列上架商品。若要包含停賣商品，使用 `GET /api/products?includeInactive=true`。查詢開放匿名存取，寫入需要具備對應角色的 JWT。
 
 > API 使用記憶體儲存。重啟後會恢復 P001 至 P003 三筆範例商品，所有執行期間的修改都會消失。
 

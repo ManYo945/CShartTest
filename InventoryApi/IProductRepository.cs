@@ -13,6 +13,8 @@ public interface IProductRepository
         ReplaceProductRequest request
     );
 
+    Product? UpdateStatus(string id, bool isActive);
+
     bool Remove(string id);
 
     bool ExistsByName(string name);

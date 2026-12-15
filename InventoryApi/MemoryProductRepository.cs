@@ -108,6 +108,32 @@ public class MemoryProductRepository
         string id,
         ReplaceProductRequest request)
     {
+        return Update(id, current => new Product
+        {
+            Id = current.Id,
+            IsActive = current.IsActive,
+            Name = request.Name!.Trim(),
+            Price = request.Price!.Value,
+            Stock = request.Stock!.Value,
+            Description = NormalizeDescription(request.Description)
+        });
+    }
+
+    public Product? UpdateStatus(string id, bool isActive)
+    {
+        return Update(id, current => new Product
+        {
+            Id = current.Id,
+            IsActive = isActive,
+            Name = current.Name,
+            Price = current.Price,
+            Stock = current.Stock,
+            Description = current.Description
+        });
+    }
+
+    private Product? Update(string id, Func<Product, Product> createReplacement)
+    {
         while (true)
         {
             if (!_products.TryGetValue(
@@ -118,16 +144,7 @@ public class MemoryProductRepository
                 return null;
             }
 
-            Product replacement = new()
-            {
-                Id = existingProduct.Id,
-                Name = request.Name!.Trim(),
-                Price = request.Price!.Value,
-                Stock = request.Stock!.Value,
-                Description = NormalizeDescription(
-                    request.Description
-                )
-            };
+            Product replacement = createReplacement(existingProduct);
 
             bool replaced = _products.TryUpdate(
                 id,

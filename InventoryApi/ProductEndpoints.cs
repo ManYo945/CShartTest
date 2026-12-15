@@ -17,6 +17,7 @@ public static class ProductEndpoints
                 string? sort,
                 int? page,
                 int? pageSize,
+                bool? includeInactive,
                 ProductQueryService productQuery
             ) =>
             {
@@ -42,7 +43,7 @@ public static class ProductEndpoints
                     return Results.ValidationProblem(errors);
 
                 ProductPage result = productQuery.Search(
-                    q, stockBelow, sortOrder, currentPage, size);
+                    q, stockBelow, sortOrder, currentPage, size, includeInactive ?? false);
 
                 return Results.Ok(result);
             }
@@ -126,6 +127,25 @@ public static class ProductEndpoints
         .AddEndpointFilter<
             ValidationFilter<ReplaceProductRequest>
         >().RequireAuthorization("ManageProducts");
+
+        products.MapPatch(
+            "/{id}/status",
+            (
+                string id,
+                UpdateProductStatusRequest request,
+                IProductRepository repository,
+                HttpContext context
+            ) =>
+            {
+                Product? product = repository.UpdateStatus(id, request.IsActive!.Value);
+
+                return product is null
+                    ? ApiProblems.ProductNotFound(context, id)
+                    : Results.Ok(product);
+            }
+        )
+        .AddEndpointFilter<ValidationFilter<UpdateProductStatusRequest>>()
+        .RequireAuthorization("ManageProducts");
 
         products.MapDelete(
             "/{id}",

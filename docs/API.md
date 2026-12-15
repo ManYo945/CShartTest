@@ -12,6 +12,7 @@
 | GET /api/products/{id} | 公開 | 200 商品 |
 | POST /api/products | InventoryStaff 或 Admin | 201 商品及 Location 標頭 |
 | PUT /api/products/{id} | InventoryStaff 或 Admin | 200 更新後的商品 |
+| PATCH /api/products/{id}/status | InventoryStaff 或 Admin | 200 更新後的商品 |
 | DELETE /api/products/{id} | Admin | 204 空回應 |
 
 ## 查詢與分頁
@@ -26,7 +27,7 @@ Host: 127.0.0.1:8095
 ```json
 {
   "items": [
-    { "id": "P002", "name": "電鑽", "price": 2500, "stock": 3, "description": "充電式電鑽" }
+    { "id": "P002", "name": "電鑽", "price": 2500, "stock": 3, "description": "充電式電鑽", "isActive": true }
   ],
   "page": 2,
   "pageSize": 2,
@@ -36,6 +37,7 @@ Host: 127.0.0.1:8095
 
 | 參數 | 規則 |
 |---|---|
+| includeInactive | 預設 false，只列上架商品。傳 true 同時列出上架與停賣商品。狀態篩選在計算 totalCount 和分頁前完成 |
 | q | 只搜尋名稱，去除關鍵字首尾空白後做子字串比對，忽略大小寫。空白不篩選 |
 | stockBelow | 非負整數，僅保留庫存嚴格小於門檻的商品 |
 | sort | 預設為 id，另支援 price_asc、price_desc。同價時依 ID 升冪 |
@@ -81,7 +83,30 @@ Content-Type: application/json
 
 ID 維持 P004。這次省略了 description，原本的「八吋」會被清為 null。現行 PUT 允許改成其他商品的名稱，只有 POST 會檢查重名。
 
-### 3. 刪除
+### 3. 停賣與重新上架
+
+新商品預設上架。一般 PUT 保留目前的上下架狀態。需要停賣時，對指定商品發送以下請求。
+
+```http
+PATCH /api/products/P004/status HTTP/1.1
+Host: 127.0.0.1:8095
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{"isActive":false}
+```
+
+沿用上一步的商品，回應為 HTTP 200。
+
+```json
+{"id":"P004","name":"活動扳手","price":300,"stock":4,"description":null,"isActive":false}
+```
+
+- 重複停賣仍回傳 200。重新上架時將請求內容改為 `{"isActive":true}`。
+- 缺少 isActive 或傳入 null 會回傳 400。商品不存在時回傳 404。
+- 停賣後，`GET /api/products` 隱藏該商品，`GET /api/products?includeInactive=true` 和 `GET /api/products/P004` 仍可公開查詢。停賣商品仍占用原名稱。
+
+### 4. 刪除
 
 ```http
 DELETE /api/products/P004 HTTP/1.1

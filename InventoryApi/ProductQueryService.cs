@@ -13,9 +13,15 @@ public sealed class ProductQueryService(IProductRepository repository)
         int? stockBelow,
         string sortOrder,
         int page,
-        int pageSize)
+        int pageSize,
+        bool includeInactive = false)
     {
         IEnumerable<Product> query = repository.GetAll();
+
+        if (!includeInactive)
+        {
+            query = query.Where(product => product.IsActive);
+        }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
